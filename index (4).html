@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Love Chat · Conexões</title>
+    <style>
+        /* ─── Reset & Base ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(-45deg, #ff4d6d, #6a5acd, #00c9ff, #ff7eb3);
+            background-size: 400% 400%;
+            animation: gradientBG 14s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ─── App Container ─── */
+        .app {
+            width: 100%;
+            max-width: 430px;
+            height: 94vh;
+            max-height: 780px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 36px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+            transition: all 0.2s ease;
+        }
+
+        /* ─── Top Bar ─── */
+        .topo {
+            background: rgba(255, 77, 109, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: white;
+            padding: 18px 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .topo span {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ─── Login Screen ─── */
+        .login {
+            padding: 30px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+            justify-content: center;
+        }
+        .login h2 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1e1e2a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .login p {
+            color: #5a5a6e;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .login label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #3a3a4a;
+            margin-bottom: 2px;
+        }
+
+        .login select,
+        .login input {
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            font-size: 15px;
+            transition: 0.2s;
+            outline: none;
+            width: 100%;
+        }
+        .login select:focus,
+        .login input:focus {
+            border-color: #ff4d6d;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.15);
+        }
+
+        .login button {
+            padding: 16px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #ff4d6d, #ff7eb3);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.3);
+            margin-top: 8px;
+        }
+        .login button:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 12px rgba(255, 77, 109, 0.3);
+        }
+
+        /* ─── Chat Screen ─── */
+        .chat {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Mensagens */
+        .mensagens {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 14px 10px;
+            background: rgba(245, 245, 250, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            scroll-behavior: smooth;
+        }
+
+        .mensagens .msg {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 22px;
+            border-bottom-left-radius: 6px;
+            width: fit-content;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1a1a2a;
+            transition: 0.15s;
+            animation: fadeSlide 0.25s ease;
+            word-break: break-word;
+        }
+
+        .mensagens .msg.sent {
+            background: #ff4d6d;
+            color: white;
+            align-self: flex-end;
+            border-bottom-left-radius: 22px;
+            border-bottom-right-radius: 6px;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Lista de sugestões (rótulo) */
+        .lista-wrapper {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 12px 12px 16px;
+            flex-shrink: 0;
+        }
+
+        .lista-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6a6a82;
+            letter-spacing: 0.5px;
+            padding: 0 4px 6px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lista-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(0,0,0,0.06);
+        }
+
+        .lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 2px 0;
+            align-content: flex-start;
+        }
+
+        .lista button {
+            background: rgba(106, 90, 205, 0.10);
+            border: 1px solid rgba(106, 90, 205, 0.15);
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3d3d5c;
+            cursor: pointer;
+            transition: all 0.15s;
+            flex: 0 1 auto;
+            max-width: 100%;
+            white-space: normal;
+            word-break: break-word;
+            text-align: left;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            line-height: 1.3;
+        }
+
+        .lista button:active {
+            background: #6a5acd;
+            color: white;
+            border-color: #6a5acd;
+            transform: scale(0.96);
+        }
+
+        .lista button:focus-visible {
+            outline: 2px solid #6a5acd;
+            outline-offset: 2px;
+        }
+
+        /* scroll personalizado */
+        .mensagens::-webkit-scrollbar,
+        .lista::-webkit-scrollbar {
+            width: 4px;
+        }
+        .mensagens::-webkit-scrollbar-track,
+        .lista::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .mensagens::-webkit-scrollbar-thumb,
+        .lista::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.15);
+            border-radius: 20px;
+        }
+
+        /* ─── Responsividade ─── */
+        @media (max-width: 480px) {
+            .app { height: 96vh; max-height: 700px; border-radius: 28px; }
+            .topo { font-size: 19px; padding: 14px 16px; }
+            .login { padding: 20px; }
+            .login h2 { font-size: 22px; }
+        }
+
+        /* ─── Utilitário ─── */
+        .hidden { display: none !important; }
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topo">
+        ❤️ Love Chat
+        <span>conectar</span>
+    </div>
+
+    <!-- Login -->
+    <div class="login" id="login">
+        <h2>✨ Entrar</h2>
+        <p>Escolha o seu perfil para iniciar a conversa.</p>
+
+        <label for="genero">👤 Eu sou</label>
+        <select id="genero">
+            <option value="Homem">Homem</option>
+            <option value="Mulher" selected>Mulher</option>
+        </select>
+
+        <label for="numero">📱 Seu número (opcional)</label>
+        <input id="numero" placeholder="ex: 912 345 678" value="">
+
+        <label for="parceiro">💬 Número da outra pessoa (opcional)</label>
+        <input id="parceiro" placeholder="ex: 987 654 321" value="">
+
+        <button onclick="entrar()">Iniciar conversa →</button>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat" id="chat">
+        <div class="mensagens" id="mensagens"></div>
+
+        <div class="lista-wrapper">
+            <div class="lista-label">💡 Toque para enviar</div>
+            <div class="lista" id="lista"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── Base de dados melhorada ───
+    const perguntas = [
+        "Olá 👋", "Tudo bem?", "Como tem sido a tua semana?",
+        "Aconteceu alguma coisa interessante?", "Gostas de conhecer pessoas novas?",
+        "O que gostas de fazer no tempo livre?", "O que valorizas mais numa pessoa?",
+        "Qual qualidade mais admiras?", "Último filme/série que te marcou?",
+        "Acreditas que amizade pode virar namoro?", "Amizade primeiro ou paixão à primeira vista?",
+        "Qual seria um encontro perfeito?", "Sempre tive curiosidade...",
+        "Posso fazer uma pergunta sincera?", "Sentes que estamos a criar ligação?",
+        "Posso fazer uma pergunta pessoal?", "Estás aberto(a) a conhecer alguém?",
+        "É importante conhecer bem antes de namorar?", "O que achas de mim até agora?",
+        "Achas que pode existir algo mais entre nós?"
+    ];
+
+    const respostas = [
+        "Olá 😊", "Estou bem, e tu?", "Sim, tem sido boa.",
+        "Nada de especial, mas conto-me melhor.", "Talvez, depende da pessoa.",
+        "Gosto de música e caminhar.", "Sinceridade e humor.",
+        "Admiro a autenticidade.", "Vi um filme que me fez pensar.",
+        "Acredito que sim, com tempo.", "Prefiro conhecer primeiro.",
+        "Um jantar e boa conversa.", "Conta-me mais sobre ti.",
+        "Claro, pode perguntar.", "Também sinto essa conexão.",
+        "Pode perguntar, sou aberto.", "Sim, estou disponível.",
+        "Concordo, é importante.", "Gosto da tua energia.",
+        "Quem sabe? Vamos descobrindo."
+    ];
+
+    // ─── Elementos ───
+    const loginDiv = document.getElementById('login');
+    const chatDiv = document.getElementById('chat');
+    const mensagensDiv = document.getElementById('mensagens');
+    const listaDiv = document.getElementById('lista');
+
+    // ─── Função principal ───
+    function entrar() {
+        const genero = document.getElementById('genero').value;
+        const numero = document.getElementById('numero').value.trim();
+        const parceiro = document.getElementById('parceiro').value.trim();
+
+        // feedback visual (opcional)
+        if (numero) console.log(`📱 Número: ${numero}`);
+        if (parceiro) console.log(`💬 Parceiro: ${parceiro}`);
+
+        // Troca tela
+        loginDiv.style.display = 'none';
+        chatDiv.style.display = 'flex';
+
+        // Limpa lista anterior
+        listaDiv.innerHTML = '';
+
+        // Escolhe o array conforme gênero
+        const dados = (genero === 'Homem') ? perguntas : respostas;
+
+        // Cria botões com animação suave
+        dados.forEach((texto, index) => {
+            const btn = document.createElement('button');
+            btn.textContent = texto;
+            // pequeno atraso para efeito cascata (opcional)
+            btn.style.transitionDelay = `${index * 12}ms`;
+            btn.addEventListener('click', function() {
+                enviarMensagem(texto);
+            });
+            listaDiv.appendChild(btn);
+        });
+
+        // Mensagem de boas-vindas no chat
+        const boasVindas = document.createElement('div');
+        boasVindas.className = 'msg';
+        boasVindas.textContent = `💬 Olá! Escolha uma das opções abaixo para começar.`;
+        mensagensDiv.appendChild(boasVindas);
+        mensagensDiv.scrollTop = mensagensDiv.scrollHeight;
+    }
+
+    // ─── Enviar mensagem (com estilo "sent" para diferenciar) ───
+    function enviarMensagem(texto) {
+        if (!texto || texto.trim() === '') return;
+
+        // Cria a mensagem com classe "sent"
+        const msg = document.createElement('div');
+        msg.className = 'msg sent';
+        msg.textContent = texto;
+
+        mensagensDiv.appendChild(msg);
+        mensagensDiv.scrollTop = mensagensDiv.scrollHeight;
+
+        // Pequena vibração (feedback tátil) se suportado
+        if (navigator.vibrate) navigator.vibrate(10);
+    }
+
+    // ─── Permitir Enter no login (acessibilidade) ───
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && loginDiv.style.display !== 'none') {
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT')) {
+                e.preventDefault();
+                entrar();
+            }
+        }
+    });
+
+    // ─── (Opcional) Persistência de gênero no select ───
+    // (mantido simples)
+</script>
+</body>
+</html>
